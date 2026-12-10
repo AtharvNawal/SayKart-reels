@@ -1,0 +1,133 @@
+{
+ "timezone": "Asia/Kolkata",
+ "plan_doc": "https://claude.ai/artifact/KwBajYyxchXKo8oBEshfR8",
+ "steps": {
+  "script": -3,
+  "voice_assets": -2,
+  "build_caption": -1,
+  "post": 0,
+  "review": 2
+ },
+ "reels": [
+  {
+   "n": 1,
+   "post": "2026-12-13",
+   "hook": "Khata ka kya hoga? A shopkeeper photographs his old notebook and it becomes records",
+   "lang": "Hindi",
+   "chars": "Rafiq bhai, 60, white kurta-pyjama, grey beard, reading glasses on a cord",
+   "place": "Indore, old-market shop",
+   "shows": "Import your books (photo -> records)",
+   "status": "Live"
+  },
+  {
+   "n": 2,
+   "post": "2026-12-16",
+   "hook": "संध्याकाळची गर्दी — five customers at once; bills stay open, then \"Save all\"",
+   "lang": "Marathi",
+   "chars": "Sneha tai, 38, cotton saree, hair in a bun; her 16-year-old son in a school hoodie helping",
+   "place": "Pune, Kothrud lane shop",
+   "shows": "Rush drafts + Save all bills",
+   "status": "Live"
+  },
+  {
+   "n": 3,
+   "post": "2026-12-19",
+   "hook": "Udhaar wala dost (comedy) — a neighbour keeps 'forgetting' his dues; the credit limit stops him",
+   "lang": "Hindi",
+   "chars": "Verma ji, 50, half-sleeve shirt, pens in pocket; neighbour in tracksuit and slippers",
+   "place": "Lucknow, Aliganj gali",
+   "shows": "Udhaar limit + customer ledger",
+   "status": "Live"
+  },
+  {
+   "n": 4,
+   "post": "2026-12-22",
+   "hook": "गल्ला जुळला का? — father and son close the day; cash matches the bills",
+   "lang": "Marathi",
+   "chars": "Baba, 62, white topi, dhoti-kurta; son, 30, jeans and polo T-shirt",
+   "place": "Nashik, near Panchavati",
+   "shows": "Din ka hisaab (closing)",
+   "status": "Live"
+  },
+  {
+   "n": 5,
+   "post": "2026-12-25",
+   "hook": "Office se order — a working mom sends a voice note to her kirana from a cab",
+   "lang": "Hindi",
+   "chars": "Anjali, 34, kurta with blazer, earphones, laptop bag",
+   "place": "Mumbai, Andheri, in a cab",
+   "shows": "Customer WhatsApp voice order",
+   "status": "Coming soon"
+  },
+  {
+   "n": 6,
+   "post": "2026-12-27",
+   "hook": "साखर म्हणा, Sugar मिळेल — grandma asks in Marathi words, the young cashier finds the item instantly",
+   "lang": "Marathi",
+   "chars": "Aaji, 70, nine-yard saree, nose ring; cashier Rohan, 22, shop T-shirt",
+   "place": "Kolhapur, Mahadwar Road",
+   "shows": "Nickname search in Marathi/Hindi",
+   "status": "Live"
+  },
+  {
+   "n": 7,
+   "post": "2026-12-29",
+   "hook": "Godown ka phone — a distributor gets clean orders from 30 shops without calls",
+   "lang": "Hindi",
+   "chars": "Gurpreet, 45, turban, quilted jacket, clipboard",
+   "place": "Nagpur, wholesale godown",
+   "shows": "Distributor reorders on WhatsApp",
+   "status": "Coming soon"
+  },
+  {
+   "n": 8,
+   "post": "2026-12-31",
+   "hook": "नेट गेलं, बिल नाही — power and network cut in the New Year's Eve rush; billing keeps going",
+   "lang": "Marathi",
+   "chars": "Ganesh dada, 48, sleeveless sweater over shirt, muffler; candles on the counter",
+   "place": "Satara, small-town market",
+   "shows": "Offline billing + sync",
+   "status": "Live"
+  },
+  {
+   "n": 9,
+   "post": "2027-01-04",
+   "hook": "Pota ne sikhaya — a granddaughter sets up the counter phone and staff PINs for her grandfather",
+   "lang": "Hindi",
+   "chars": "Dadaji, 72, shawl, woollen cap; Riya, 19, college denim jacket",
+   "place": "Varanasi, ghats-side lane shop",
+   "shows": "Counter phone + staff PIN + shop language",
+   "status": "Live"
+  },
+  {
+   "n": 10,
+   "post": "2027-01-08",
+   "hook": "Phone utha nahi sakta — a sweet-shop owner's hands are full; the AI answers the call and takes the order",
+   "lang": "Hindi",
+   "chars": "Mahesh ji, 55, apron over kurta, flour on his hands",
+   "place": "Jaipur, Johari Bazaar",
+   "shows": "AI agent answers calls",
+   "status": "Coming soon"
+  },
+  {
+   "n": 11,
+   "post": "2027-01-11",
+   "hook": "तिळगूळ घ्या, स्टॉक बोला — the Sankranti rush (details TO CONFIRM)",
+   "lang": "Marathi",
+   "chars": "TO CONFIRM",
+   "place": "TO CONFIRM",
+   "shows": "TO CONFIRM",
+   "status": "TO CONFIRM"
+  },
+  {
+   "n": 12,
+   "post": "2027-01-15",
+   "hook": "TO CONFIRM",
+   "lang": "TO CONFIRM",
+   "chars": "TO CONFIRM",
+   "place": "TO CONFIRM",
+   "shows": "TO CONFIRM",
+   "status": "TO CONFIRM"
+  }
+ ]
+}
