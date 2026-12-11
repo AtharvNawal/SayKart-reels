@@ -269,9 +269,10 @@ def sc_worry(lt, d):
             700 + i * 50, 760 - i * 60, lt, 0.9 + i * 0.15, 0.25)
     pop(img, THINK, 700, 560, lt, 1.4, 0.34, 3)
     capf(img, ["App चाहिए…"], lt, 0.1, 300, 72)
-    capf(img, ["पर पुराना खाता?"], lt, 2.6, 1640, 72, hl={"खाता?"}, rot=2)
+    capf(img, ["पर पुराना खाता?"], lt, 1.8, 1640, 72, hl={"खाता?"}, rot=2)
     return img
 
+TAP, CAM, FLASH = 2.35, 2.75, 4.6
 BTN_T = text_spr("Import your books", FB, 38, NAVY)
 BTN_S = text_spr("खाते की photo लो", FM, 30, (90, 90, 110))
 def sc_photo(lt, d):
@@ -279,7 +280,7 @@ def sc_photo(lt, d):
     p = eo(lt / 0.4)
     cx, cy = 540 + (1 - p) * 800, 1080
     x0, y0, x1, y1 = phone_frame(img, cx, cy)
-    tap, cam, flash = 1.15, 1.55, 3.55
+    tap, cam, flash = TAP, CAM, FLASH
     if lt < cam:
         app_header(img, x0, y0, x1, "SayKart")
         # the one button this reel is about
@@ -291,8 +292,8 @@ def sc_photo(lt, d):
         book_icon(img, bx0 + 66, bcy, 44)
         blit(img, BTN_T, bcx + 48, bcy - 26); blit(img, BTN_S, bcx + 48, bcy + 30)
         # finger tap
-        if lt > 0.7:
-            q = eo((lt - 0.7) / 0.4)
+        if lt > tap - 0.45:
+            q = eo((lt - tap + 0.45) / 0.4)
             fx, fy = bcx + 190, bcy + 70 + (1 - q) * 500
             cv2.circle(img, P(fx, fy), 50, SKIN, -1, cv2.LINE_AA)
             cv2.rectangle(img, P(fx - 50, fy), P(fx + 50, fy + 400), SKIN, -1, cv2.LINE_AA)
@@ -404,22 +405,26 @@ def sc_relief(lt, d):
           rhand=(430 + 250, 980 + 300))
     counter(img)
     closed_khata(img, 790, 1540, 0.55, -6)
-    tick(img, 930, 1340, 40, (lt - 0.9) / 0.3)
+    tick(img, 930, 1340, 40, (lt - 1.9) / 0.3)
     capf(img, ["खाता भी safe,"], lt, 0.15, 300, 72, hl={"safe,"})
-    capf(img, ["हिसाब भी digital."], lt, 0.9, 450, 72, hl={"digital."}, rot=2)
+    capf(img, ["हिसाब भी digital."], lt, 1.85, 450, 72, hl={"digital."}, rot=2)
     return img
 
 def sc_cta(lt, d):
     img = L.rays(RAYS_N, lt, 10)
     particles_conf(img, lt, 0.1, 50, 5)
     blit(img, text_spr("Pilot join करना है?", FB, 72, WHITE), W / 2, 760, 0.4 + 0.6 * back(lt / 0.3), cl(lt * 4))
-    z = 0.4 + 0.6 * back((lt - 0.35) / 0.32) + 0.02 * math.sin(lt * 6)
-    blit(img, text_spr("DM", FBI, 150, WHITE), W / 2, 930, z, cl((lt - 0.35) * 4))
-    blit(img, text_spr("SAYKART", FBI, 190, MUST, 8, NAVY), W / 2, 1110, z, cl((lt - 0.45) * 4))
+    z = 0.4 + 0.6 * back((lt - 1.1) / 0.32) + 0.02 * math.sin(lt * 6)
+    blit(img, text_spr("DM", FBI, 150, WHITE), W / 2, 930, z, cl((lt - 1.1) * 4))
+    blit(img, text_spr("SAYKART", FBI, 190, MUST, 8, NAVY), W / 2, 1110, z, cl((lt - 1.2) * 4))
     return img
 
 # ======================= timeline =======================
-TL = [(sc_hook, 3.0), (sc_pages, 5.0), (sc_worry, 5.0), (sc_photo, 5.0), (sc_records, 9.0), (sc_relief, 5.0), (sc_cta, 2.2)]
+TL = [(sc_hook, 3.0), (sc_pages, 5.0), (sc_worry, 5.0), (sc_photo, 5.6), (sc_records, 8.4), (sc_relief, 5.0), (sc_cta, 2.8)]
+# HeyGen voice-over: (start, end) in the wav for each line, and its offset inside scene i
+VO_FILE = os.path.join(HERE, "..", "assets", "vo", "reel-01-heygen.wav")
+VO = [(0, 0.25, 1.45, 0.45), (1, 1.70, 4.95, 0.20), (2, 5.15, 8.40, 0.20), (3, 8.65, 13.55, 0.05),
+      (4, 13.70, 17.75, 0.10), (5, 17.80, 20.65, 0.15), (6, 20.70, 23.16, 0.10)]
 KINDS = ["whip", "whip", "zoom", "whip", "whip", "zoom"]
 STARTS = [0.0]
 for _, d in TL: STARTS.append(STARTS[-1] + d)
@@ -525,24 +530,38 @@ def make_audio(path):
     # thought pops
     for k in (0.9, 1.05, 1.2, 1.4, 2.6): add(sfx, tone(900, 0.12, 0.001, 0.03, (1, .3)), S[2] + k, 0.1)
     # tap, shutter
-    add(sfx, tone(1200, 0.08, 0.001, 0.02, (1, .2)), S[3] + 1.15, 0.15)
-    add(sfx, noise(0.06, 0.01, False), S[3] + 3.55, 0.35); add(sfx, noise(0.1, 0.02, False), S[3] + 3.63, 0.25)
+    add(sfx, tone(1200, 0.08, 0.001, 0.02, (1, .2)), S[3] + TAP, 0.15)
+    add(sfx, noise(0.06, 0.01, False), S[3] + FLASH, 0.35); add(sfx, noise(0.1, 0.02, False), S[3] + FLASH + 0.08, 0.25)
     # scan + record ticks + ready chime
     add(sfx, whoosh(1.6) * 0.5, S[4] + 0.2, 0.12)
     for i in range(len(RECS)): add(sfx, tone(1318 + i * 110, 0.2, 0.002, 0.06), S[4] + 1.9 + i * 0.55, 0.07)
     tr = S[4] + 1.6 + len(RECS) * 0.55 + 0.4
     for i, fq in enumerate((784, 988, 1175, 1568)): add(sfx, tone(fq, 0.8, 0.002, 0.3), tr + i * 0.07, 0.07)
     add(sfx, tone(2400, 0.25, 0.001, 0.08, (1,)), S[4] + 5.6, 0.05)
-    add(sfx, tone(1568, 0.5, 0.002, 0.2), S[5] + 0.9, 0.07)
+    add(sfx, tone(1568, 0.5, 0.002, 0.2), S[5] + 1.9, 0.07)
     # CTA hit
-    add(sfx, kick(1.6, 0.5), S[6] + 0.35); add(sfx, noise(0.8, 0.3, False), S[6] + 0.35, 0.08)
+    add(sfx, kick(1.6, 0.5), S[6] + 1.1); add(sfx, noise(0.8, 0.3, False), S[6] + 1.1, 0.08)
     for b in range(1, len(TL)): add(sfx, whoosh(0.36), S[b] - 0.2, 0.18)
     # logo sound
     la = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(LOGO_IN), "-i", os.path.join(HERE, "..", "assets", "logo.mp4"),
                          "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True).stdout
     la = np.frombuffer(la, np.float32).astype(np.float64)
     if len(la): la[:int(0.03 * SR)] *= np.linspace(0, 1, int(0.03 * SR)); add(sfx, la, MAIN_END, 0.45)
-    mix = np.tanh((np.tanh(music * 1.3) * 0.6 + sfx * 0.8) * 1.1); mix /= np.max(np.abs(mix)) / 0.89
+    vo = np.zeros(Ln)
+    if os.path.exists(VO_FILE):
+        raw = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", VO_FILE, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
+                                           capture_output=True).stdout, np.float32).astype(np.float64)
+        raw /= np.max(np.abs(raw)) / 0.95
+        for i, a, b, off in VO:
+            seg = raw[int(a * SR):int(b * SR)].copy(); fd = int(0.015 * SR)
+            seg[:fd] *= np.linspace(0, 1, fd); seg[-fd:] *= np.linspace(1, 0, fd)
+            add(vo, seg, S[i] + off)
+    e = np.convolve(np.abs(vo), np.ones(int(0.02 * SR)) / int(0.02 * SR), "same")
+    if np.any(e > 1e-4): e = np.minimum(1, e / (np.percentile(e[e > 1e-4], 60) + 1e-9))
+    rel = int(0.25 * SR); k_ = np.exp(-np.arange(rel) / (0.08 * SR)); k_ /= k_.sum()
+    e = np.clip(np.convolve(e, k_, "full")[:Ln], 0, 1)
+    bed = np.tanh(music * 1.3 * (1 - 0.62 * e)) * 0.55 + sfx * (1 - 0.4 * e) * 0.75
+    mix = np.tanh((vo * 0.92 + bed) * 1.1); mix /= np.max(np.abs(mix)) / 0.89
     with wave.open(path, "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((np.stack([mix, mix], 1) * 32767).astype(np.int16).tobytes())
