@@ -421,14 +421,14 @@ def sc_cta(lt, d):
     return img
 
 # ======================= timeline =======================
-TL = [(sc_hook, 1.7), (sc_pages, 3.0), (sc_worry, 2.85), (sc_photo, 4.4), (sc_records, 4.2), (sc_relief, 2.45), (sc_cta, 2.4)]
+TL = [(sc_hook, 1.7), (sc_pages, 3.0), (sc_worry, 2.85), (sc_photo, 4.4), (sc_records, 4.2), (sc_relief, 2.6)]
 # HeyGen voice-over, tightened: speech segments of each line (seconds in the wav); pauses inside a line
 # are cut to GAP, and each line starts VO_OFF[i] after its scene starts (no gaps between lines)
 VO_FILE = os.path.join(HERE, "..", "assets", "vo", "reel-01-heygen.wav")
 VO_LINES = [[(0.35, 1.29)], [(1.83, 3.01), (3.36, 4.73)], [(5.31, 6.23), (6.73, 8.14)],
             [(8.80, 9.26), (9.67, 10.50), (10.87, 12.03), (12.37, 13.34)], [(13.84, 16.26), (16.61, 17.62)],
-            [(17.90, 18.81), (19.53, 20.45)], [(20.83, 22.85)]]
-VO_OFF = [0.35, 0.05, 0.05, 0.05, 0.05, 0.08, 0.05]
+            [(17.90, 18.81), (19.53, 20.45)]]
+VO_OFF = [0.35, 0.05, 0.05, 0.05, 0.05, 0.08]
 VO_PAD, VO_GAP = 0.04, 0.10
 KINDS = ["whip", "whip", "zoom", "whip", "whip", "zoom"]
 STARTS = [0.0]
@@ -451,7 +451,7 @@ def frame(n):
     if T >= MAIN_END:
         lt = T - MAIN_END
         f = LOGO_FR[min(int(lt * 30), len(LOGO_FR) - 1)].copy()
-        if lt < 0.15: f = cv2.addWeighted(f, lt / 0.15, np.full_like(f, NAVY), 1 - lt / 0.15, 0)
+        if lt < 0.25: f = cv2.addWeighted(f, eio(lt / 0.25), scene_at(MAIN_END - 1e-3), 1 - eio(lt / 0.25), 0)
         p = (lt - (LOGO_DUR - 0.3)) / 0.35
         if p > 0: blit(f, URL, W / 2, 1540 + 20 * (1 - eo(p)), 1, cl(p))
         return f
@@ -544,8 +544,6 @@ def make_audio(path):
     for i, fq in enumerate((784, 988, 1175, 1568)): add(sfx, tone(fq, 0.8, 0.002, 0.3), tr + i * 0.07, 0.07)
     add(sfx, tone(2400, 0.25, 0.001, 0.08, (1,)), S[4] + PEEK + 0.45, 0.05)
     add(sfx, tone(1568, 0.5, 0.002, 0.2), S[5] + 1.25, 0.07)
-    # CTA hit
-    add(sfx, kick(1.6, 0.5), S[6] + 0.95); add(sfx, noise(0.8, 0.3, False), S[6] + 0.95, 0.08)
     for b in range(1, len(TL)): add(sfx, whoosh(0.36), S[b] - 0.2, 0.18)
     # logo sound
     la = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(LOGO_IN), "-i", os.path.join(HERE, "..", "assets", "logo.mp4"),
