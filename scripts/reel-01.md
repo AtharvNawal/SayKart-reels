@@ -60,3 +60,8 @@ Illustrated reel: an elderly shopkeeper in an Indore market photographs a page o
 
 ## Cover title
 खाता का क्या होगा? 📒
+
+## Build notes (v1, 11 Dec)
+- Rendered as `output/reel-01-khata-ka-kya-hoga.mp4`, 36.8 s, music + SFX, no voice.
+- Final timings: hook 0–3 · pages 3–8 · worry 8–13 · photo 13–18 · records 18–27 · relief 27–32 · CTA 32–34.2 · logo + saykart.in.
+- Scene 5 is an illustrated phone for now. Re-render with the real screen recording: `python3 output/build_reel_01.py --rec <recording.mp4>`.
