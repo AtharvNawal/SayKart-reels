@@ -231,7 +231,7 @@ def sc_hook(lt, d):
     closed_khata(img, 540, y, 1.05, -4)
     dust(img, lt, land, 540, 1700)
     pop(img, HOOK, W / 2, 360, lt, 0.55, 0.38, -3)
-    tagf(img, "INDORE · पुराना बाज़ार", lt, 1.1, 520, NAVY, WHITE, 38)
+    tagf(img, "INDORE · पुराना बाज़ार", lt, 0.9, 520, NAVY, WHITE, 38)
     if land <= lt < land + 0.3: img = shake_img(img, 26 * (1 - (lt - land) / 0.3), lt)
     if lt < land + 0.06 and lt >= land: img = cv2.addWeighted(img, 0.6, np.full_like(img, 255), 0.4, 0)
     return img
@@ -259,20 +259,20 @@ THINK = sticker_spr(["सब दोबारा", "लिखना पड़े�
 def sc_worry(lt, d):
     img = BG.copy()
     rafiq(img, 540, 1000, 1.0, lt, mood="worried", look=0.5 * math.sin(lt * 1.8), mouth="wavy",
-          blink=blinkf(lt, 0.4), phone_hand=(540 + 230, 1000 + 160), lhand=(540 - 230, 1000 + 170), sweat=cl((lt - 1.2) / 0.6))
+          blink=blinkf(lt, 0.4), phone_hand=(540 + 230, 1000 + 160), lhand=(540 - 230, 1000 + 170), sweat=cl((lt - 0.6) / 0.5))
     counter(img)
     # phone glow and the khata in the other hand
     closed_khata(img, 540 - 260, 1000 + 230, 0.42, 8)
     for i in range(3):   # thought dots
         pop(img, np.dstack([np.full((40 + i * 16, 40 + i * 16, 3), 255, np.uint8),
                              cv2.circle(np.zeros((40 + i * 16, 40 + i * 16), np.uint8), ((40 + i * 16) // 2,) * 2, (40 + i * 16) // 2 - 2, 255, -1, cv2.LINE_AA)]),
-            700 + i * 50, 760 - i * 60, lt, 0.9 + i * 0.15, 0.25)
-    pop(img, THINK, 700, 560, lt, 1.4, 0.34, 3)
+            700 + i * 50, 760 - i * 60, lt, 0.35 + i * 0.1, 0.25)
+    pop(img, THINK, 700, 560, lt, 0.65, 0.34, 3)
     capf(img, ["App चाहिए…"], lt, 0.1, 300, 72)
-    capf(img, ["पर पुराना खाता?"], lt, 1.8, 1640, 72, hl={"खाता?"}, rot=2)
+    capf(img, ["पर पुराना खाता?"], lt, 1.15, 1640, 72, hl={"खाता?"}, rot=2)
     return img
 
-TAP, CAM, FLASH = 2.35, 2.75, 4.6
+TAP, CAM, FLASH = 2.45, 2.8, 3.95
 BTN_T = text_spr("Import your books", FB, 38, NAVY)
 BTN_S = text_spr("खाते की photo लो", FM, 30, (90, 90, 110))
 def sc_photo(lt, d):
@@ -331,6 +331,7 @@ def sc_photo(lt, d):
 RECS = [("शर्मा जी", "3 entries"), ("सलीम भाई", "2 entries"), ("गुप्ता आंटी", "4 entries"), ("रमेश", "1 entry")]
 REC_SPR = [(text_spr(a, FB, 44, NAVY), text_spr(b, FM, 30, (110, 110, 125))) for a, b in RECS]
 REC_FR = None
+REC_T0, REC_GAP, PEEK = 0.8, 0.4, 2.6
 def rec_frames():
     global REC_FR
     if REC_FR is None and REC:
@@ -362,13 +363,13 @@ def sc_records(lt, d):
         px0, py0, px1, py1 = x0 + 40, y0 + 220, x1 - 40, y0 + 460
         rr(img, px0 - 8, py0 - 8, px1 + 8, py1 + 8, 20, WHITE)
         khata_in_rect(img, px0, py0, px1, py1, 0.95, (px0 + px1) / 2, (py0 + py1) / 2)
-        if lt < 2.4:
-            sy = py0 + (py1 - py0) * ((lt * 0.9) % 1.0)
+        if lt < REC_T0 + 0.2:
+            sy = py0 + (py1 - py0) * ((lt * 1.6) % 1.0)
             ov = img.copy(); cv2.rectangle(ov, P(px0, sy - 10), P(px1, sy + 10), MUST, -1)
             cv2.addWeighted(ov, 0.7, img, 0.3, 0, img)
         # records appear
         for i, (a, b) in enumerate(REC_SPR):
-            t0 = 1.6 + i * 0.55
+            t0 = REC_T0 + i * REC_GAP
             q = (lt - t0) / 0.35
             if q <= 0: continue
             y = py1 + 100 + i * 120
@@ -378,7 +379,7 @@ def sc_records(lt, d):
             blit(img, a, x0 + 60 + xo + a.shape[1] / 2, y - 14, 1, cl(q * 2))
             blit(img, b, x0 + 60 + xo + b.shape[1] / 2, y + 26, 1, cl(q * 2))
             tick(img, x1 - 90 + xo, y, 26, (lt - t0 - 0.3) / 0.25)
-        tr = 1.6 + len(RECS) * 0.55 + 0.4
+        tr = REC_T0 + len(RECS) * REC_GAP + 0.3
         if lt > tr:
             q = (lt - tr) / 0.35
             rr(img, x0 + 36, y1 - 150, x1 - 36, y1 - 40, 30, GREEN)
@@ -386,17 +387,17 @@ def sc_records(lt, d):
             tick(img, x0 + 100, y1 - 95, 24, q)
     notch(img, cx, y0 - 20)
     # Rafiq peeks in, glasses glinting
-    if lt > 5.0:
-        q = eo((lt - 5.0) / 0.45)
+    if lt > PEEK:
+        q = eo((lt - PEEK) / 0.4)
         rafiq(img, 170, 2000 - 330 * q, 0.7, lt, mood="happy", mouth="big", look=0.7, blink=blinkf(lt, 0.2))
-        if 5.6 < lt < 6.0:
-            g = (lt - 5.6) / 0.4
+        if PEEK + 0.45 < lt < PEEK + 0.85:
+            g = (lt - PEEK - 0.45) / 0.4
             gx, gy = 170 + (52 + 0.7 * 18) * 0.7, 2000 - 330 - 14 * 0.7
             cv2.line(img, P(gx - 30 * g, gy - 30 * g), P(gx + 30 * g, gy + 30 * g), WHITE, 6, cv2.LINE_AA)
             cv2.line(img, P(gx - 30 * g, gy + 30 * g), P(gx + 30 * g, gy - 30 * g), WHITE, 6, cv2.LINE_AA)
     capf(img, ["Photo से records."], lt, 0.12, 300, 72, hl={"records."})
-    if lt > 6.2:
-        capf(img, ["दोबारा लिखना? नहीं."], lt, 6.3, 440, 54, rot=2, bg=MUST, col=NAVY)
+    if lt > PEEK + 0.2:
+        capf(img, ["दोबारा लिखना? नहीं."], lt, PEEK + 0.3, 440, 54, rot=2, bg=MUST, col=NAVY)
     return img
 
 def sc_relief(lt, d):
@@ -405,26 +406,30 @@ def sc_relief(lt, d):
           rhand=(430 + 250, 980 + 300))
     counter(img)
     closed_khata(img, 790, 1540, 0.55, -6)
-    tick(img, 930, 1340, 40, (lt - 1.9) / 0.3)
+    tick(img, 930, 1340, 40, (lt - 1.25) / 0.3)
     capf(img, ["खाता भी safe,"], lt, 0.15, 300, 72, hl={"safe,"})
-    capf(img, ["हिसाब भी digital."], lt, 1.85, 450, 72, hl={"digital."}, rot=2)
+    capf(img, ["हिसाब भी digital."], lt, 1.2, 450, 72, hl={"digital."}, rot=2)
     return img
 
 def sc_cta(lt, d):
     img = L.rays(RAYS_N, lt, 10)
     particles_conf(img, lt, 0.1, 50, 5)
     blit(img, text_spr("Pilot join करना है?", FB, 72, WHITE), W / 2, 760, 0.4 + 0.6 * back(lt / 0.3), cl(lt * 4))
-    z = 0.4 + 0.6 * back((lt - 1.1) / 0.32) + 0.02 * math.sin(lt * 6)
-    blit(img, text_spr("DM", FBI, 150, WHITE), W / 2, 930, z, cl((lt - 1.1) * 4))
-    blit(img, text_spr("SAYKART", FBI, 190, MUST, 8, NAVY), W / 2, 1110, z, cl((lt - 1.2) * 4))
+    z = 0.4 + 0.6 * back((lt - 0.95) / 0.32) + 0.02 * math.sin(lt * 6)
+    blit(img, text_spr("DM", FBI, 150, WHITE), W / 2, 930, z, cl((lt - 0.95) * 4))
+    blit(img, text_spr("SAYKART", FBI, 190, MUST, 8, NAVY), W / 2, 1110, z, cl((lt - 1.05) * 4))
     return img
 
 # ======================= timeline =======================
-TL = [(sc_hook, 3.0), (sc_pages, 5.0), (sc_worry, 5.0), (sc_photo, 5.6), (sc_records, 8.4), (sc_relief, 5.0), (sc_cta, 2.8)]
-# HeyGen voice-over: (start, end) in the wav for each line, and its offset inside scene i
+TL = [(sc_hook, 1.7), (sc_pages, 3.0), (sc_worry, 2.85), (sc_photo, 4.4), (sc_records, 4.2), (sc_relief, 2.45), (sc_cta, 2.4)]
+# HeyGen voice-over, tightened: speech segments of each line (seconds in the wav); pauses inside a line
+# are cut to GAP, and each line starts VO_OFF[i] after its scene starts (no gaps between lines)
 VO_FILE = os.path.join(HERE, "..", "assets", "vo", "reel-01-heygen.wav")
-VO = [(0, 0.25, 1.45, 0.45), (1, 1.70, 4.95, 0.20), (2, 5.15, 8.40, 0.20), (3, 8.65, 13.55, 0.05),
-      (4, 13.70, 17.75, 0.10), (5, 17.80, 20.65, 0.15), (6, 20.70, 23.16, 0.10)]
+VO_LINES = [[(0.35, 1.29)], [(1.83, 3.01), (3.36, 4.73)], [(5.31, 6.23), (6.73, 8.14)],
+            [(8.80, 9.26), (9.67, 10.50), (10.87, 12.03), (12.37, 13.34)], [(13.84, 16.26), (16.61, 17.62)],
+            [(17.90, 18.81), (19.53, 20.45)], [(20.83, 22.85)]]
+VO_OFF = [0.35, 0.05, 0.05, 0.05, 0.05, 0.08, 0.05]
+VO_PAD, VO_GAP = 0.04, 0.10
 KINDS = ["whip", "whip", "zoom", "whip", "whip", "zoom"]
 STARTS = [0.0]
 for _, d in TL: STARTS.append(STARTS[-1] + d)
@@ -526,21 +531,21 @@ def make_audio(path):
     # khata slam
     add(sfx, kick(2.0, 0.25), S[0] + 0.38); add(sfx, noise(0.5, 0.12, False), S[0] + 0.38, 0.25)
     # page flips
-    for k in np.arange(0.2, 4.8, 0.62): add(sfx, noise(0.14, 0.05), S[1] + k, 0.12)
+    for k in np.arange(0.15, TL[1][1] - 0.2, 0.45): add(sfx, noise(0.14, 0.05), S[1] + k, 0.12)
     # thought pops
-    for k in (0.9, 1.05, 1.2, 1.4, 2.6): add(sfx, tone(900, 0.12, 0.001, 0.03, (1, .3)), S[2] + k, 0.1)
+    for k in (0.35, 0.45, 0.55, 0.65, 1.15): add(sfx, tone(900, 0.12, 0.001, 0.03, (1, .3)), S[2] + k, 0.1)
     # tap, shutter
     add(sfx, tone(1200, 0.08, 0.001, 0.02, (1, .2)), S[3] + TAP, 0.15)
     add(sfx, noise(0.06, 0.01, False), S[3] + FLASH, 0.35); add(sfx, noise(0.1, 0.02, False), S[3] + FLASH + 0.08, 0.25)
     # scan + record ticks + ready chime
-    add(sfx, whoosh(1.6) * 0.5, S[4] + 0.2, 0.12)
-    for i in range(len(RECS)): add(sfx, tone(1318 + i * 110, 0.2, 0.002, 0.06), S[4] + 1.9 + i * 0.55, 0.07)
-    tr = S[4] + 1.6 + len(RECS) * 0.55 + 0.4
+    add(sfx, whoosh(0.9) * 0.5, S[4] + 0.1, 0.12)
+    for i in range(len(RECS)): add(sfx, tone(1318 + i * 110, 0.2, 0.002, 0.06), S[4] + REC_T0 + 0.3 + i * REC_GAP, 0.07)
+    tr = S[4] + REC_T0 + len(RECS) * REC_GAP + 0.3
     for i, fq in enumerate((784, 988, 1175, 1568)): add(sfx, tone(fq, 0.8, 0.002, 0.3), tr + i * 0.07, 0.07)
-    add(sfx, tone(2400, 0.25, 0.001, 0.08, (1,)), S[4] + 5.6, 0.05)
-    add(sfx, tone(1568, 0.5, 0.002, 0.2), S[5] + 1.9, 0.07)
+    add(sfx, tone(2400, 0.25, 0.001, 0.08, (1,)), S[4] + PEEK + 0.45, 0.05)
+    add(sfx, tone(1568, 0.5, 0.002, 0.2), S[5] + 1.25, 0.07)
     # CTA hit
-    add(sfx, kick(1.6, 0.5), S[6] + 1.1); add(sfx, noise(0.8, 0.3, False), S[6] + 1.1, 0.08)
+    add(sfx, kick(1.6, 0.5), S[6] + 0.95); add(sfx, noise(0.8, 0.3, False), S[6] + 0.95, 0.08)
     for b in range(1, len(TL)): add(sfx, whoosh(0.36), S[b] - 0.2, 0.18)
     # logo sound
     la = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(LOGO_IN), "-i", os.path.join(HERE, "..", "assets", "logo.mp4"),
@@ -552,10 +557,12 @@ def make_audio(path):
         raw = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", VO_FILE, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
                                            capture_output=True).stdout, np.float32).astype(np.float64)
         raw /= np.max(np.abs(raw)) / 0.95
-        for i, a, b, off in VO:
-            seg = raw[int(a * SR):int(b * SR)].copy(); fd = int(0.015 * SR)
-            seg[:fd] *= np.linspace(0, 1, fd); seg[-fd:] *= np.linspace(1, 0, fd)
-            add(vo, seg, S[i] + off)
+        for i, segs in enumerate(VO_LINES):
+            at = S[i] + VO_OFF[i]
+            for a, b in segs:
+                seg = raw[int((a - VO_PAD) * SR):int((b + VO_PAD) * SR)].copy(); fd = int(0.015 * SR)
+                seg[:fd] *= np.linspace(0, 1, fd); seg[-fd:] *= np.linspace(1, 0, fd)
+                add(vo, seg, at); at += len(seg) / SR + VO_GAP
     e = np.convolve(np.abs(vo), np.ones(int(0.02 * SR)) / int(0.02 * SR), "same")
     if np.any(e > 1e-4): e = np.minimum(1, e / (np.percentile(e[e > 1e-4], 60) + 1e-9))
     rel = int(0.25 * SR); k_ = np.exp(-np.arange(rel) / (0.08 * SR)); k_ /= k_.sum()
