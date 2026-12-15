@@ -1,6 +1,6 @@
 """Reel 02 · "संध्याकाळची गर्दी" · Sneha tai + son, Kothrud lane shop, Pune · Rush drafts + Save all bills · Live
 
-Captions carry the story; music + SFX, no voice.
+Captions carry the story; music + SFX, with the Sarvam Marathi voice-over (assets/vo/reel-02-sarvam.mp3) placed per scene and the music ducked under it.
 Usage:
   python3 output/build_reel_02.py stills 1.5,5,9,13,20,27,30.5,33   -> output/stills_02.jpg
   python3 output/build_reel_02.py                                   -> output/reel-02-sandhyakalchi-gardi.mp4
@@ -378,7 +378,7 @@ def sc_chips(lt, d):
     capf(img, ["प्रत्येकाचं बिल", "उघडं राहतं"], lt, 0.12, 260, 70, hl={"उघडं"})
     return img
 
-SAVE_T = 4.6
+SAVE_T = 4.7   # = VO line 5 offset (0.35) + where "सेव्ह ऑल" starts inside the line (4.35)
 def sc_saveall(lt, d):
     img = BG_DUSK.copy(); decor(img, lt)
     cx, cy = 600, 1130
@@ -450,7 +450,12 @@ def sc_calm(lt, d):
     return img
 
 # ======================= timeline =======================
-TL = [(sc_rush, 2.6), (sc_five, 4.4), (sc_wait, 3.8), (sc_chips, 5.0), (sc_saveall, 8.2), (sc_done, 4.0), (sc_calm, 2.8)]
+TL = [(sc_rush, 2.6), (sc_five, 4.6), (sc_wait, 3.8), (sc_chips, 5.0), (sc_saveall, 7.4), (sc_done, 4.0), (sc_calm, 3.4)]
+# Sarvam voice-over: one line per scene, (start, end) in the mp3; natural pauses inside a line are kept.
+VO_FILE = os.path.join(HERE, "..", "assets", "vo", "reel-02-sarvam.mp3")
+VO_LINES = [(0.06, 1.16), (1.77, 5.62), (6.18, 8.77), (9.36, 13.06), (13.60, 18.72), (19.27, 21.60), (22.15, 24.65)]
+VO_OFF = [0.45, 0.25, 0.3, 0.3, 0.35, 0.3, 0.2]   # line starts this long after its scene starts
+VO_PAD = 0.05
 KINDS = ["whip", "zoom", "whip", "zoom", "whip", "whip"]
 STARTS = [0.0]
 for _, d in TL: STARTS.append(STARTS[-1] + d)
@@ -552,7 +557,7 @@ def make_audio(path):
     for i in range(5): bell(S[0] + 0.1 + i * 0.18, 0.07)
     mur = np.convolve(rng.standard_normal(int(6.5 * SR)), np.ones(60) / 60, "same")
     mur *= np.sin(np.linspace(0, np.pi, len(mur))) * (1 + 0.5 * np.sin(np.linspace(0, 40, len(mur))))
-    add(sfx, mur, S[0] + 0.4, 0.5)
+    add(sfx, mur, S[0] + 0.4, 0.3)
     for i in range(5): add(sfx, tone(880 + i * 90, 0.15, 0.001, 0.04, (1, .3)), S[1] + 0.3 + i * 0.32, 0.08)
     # clock tick
     for k in np.arange(0.0, TL[2][1], 0.5): add(sfx, noise(0.03, 0.005), S[2] + k, 0.25)
@@ -569,7 +574,21 @@ def make_audio(path):
                          "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True).stdout
     la = np.frombuffer(la, np.float32).astype(np.float64)
     if len(la): la[:int(0.03 * SR)] *= np.linspace(0, 1, int(0.03 * SR)); add(sfx, la, MAIN_END, 0.45)
-    mix = np.tanh(np.tanh(music * 1.3) * 0.6 + sfx * 0.8); mix /= np.max(np.abs(mix)) / 0.89
+    vo = np.zeros(Ln)
+    if os.path.exists(VO_FILE):
+        raw = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", VO_FILE, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
+                                           capture_output=True).stdout, np.float32).astype(np.float64)
+        raw /= np.max(np.abs(raw)) / 0.95
+        for i, (a, b) in enumerate(VO_LINES):
+            seg = raw[max(0, int((a - VO_PAD) * SR)):int((b + VO_PAD) * SR)].copy(); fd = int(0.015 * SR)
+            seg[:fd] *= np.linspace(0, 1, fd); seg[-fd:] *= np.linspace(1, 0, fd)
+            add(vo, seg, S[i] + VO_OFF[i])
+    e = np.convolve(np.abs(vo), np.ones(int(0.02 * SR)) / int(0.02 * SR), "same")
+    if np.any(e > 1e-4): e = np.minimum(1, e / (np.percentile(e[e > 1e-4], 60) + 1e-9))
+    rel = int(0.25 * SR); k_ = np.exp(-np.arange(rel) / (0.08 * SR)); k_ /= k_.sum()
+    e = np.clip(np.convolve(e, k_, "full")[:Ln], 0, 1)
+    bed = np.tanh(music * 1.3 * (1 - 0.62 * e)) * 0.55 + sfx * (1 - 0.4 * e) * 0.75
+    mix = np.tanh((vo * 0.92 + bed) * 1.1); mix /= np.max(np.abs(mix)) / 0.89
     with wave.open(path, "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((np.stack([mix, mix], 1) * 32767).astype(np.int16).tobytes())
