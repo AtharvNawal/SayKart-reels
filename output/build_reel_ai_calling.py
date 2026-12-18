@@ -1,7 +1,7 @@
 """Bonus reel · "हर भाषा में, हर कॉल" · SayKart AI calling · Live
 A shopkeeper's hands are full and the counter phone keeps ringing. SayKart AI picks up, talks to each caller in their own
 language (Hindi, Marathi, English, + more), and writes every call down as an order waiting for confirmation.
-Captions carry the story; music + SFX, no voice. No prices, stats or city names.
+Captions carry the story; music + SFX + a Kokoro voice-over (narrator, callers on a phone line, the AI). No prices, stats or city names.
 Usage:
   python3 output/build_reel_ai_calling.py stills 1,5,9,13,19,25,29,33   -> output/stills_ai.jpg
   python3 output/build_reel_ai_calling.py                               -> output/reel-ai-calling-har-bhasha.mp4
@@ -213,6 +213,15 @@ def rec_frames():
         REC_FR = (fr, fps)
     return REC_FR
 
+# ======================= voice-over (Kokoro, assets/vo/ai-calling) =======================
+import soundfile as sf
+VO_DIR = os.path.join(HERE, "..", "assets", "vo", "ai-calling")
+def vo_len(i):
+    f = os.path.join(VO_DIR, i + ".wav")
+    return sf.info(f).duration if os.path.exists(f) else 0.0
+QT = [0.3, 0.3, 0.3]                                       # caller line starts (call-scene local time)
+AT = [QT[c] + vo_len("c%d" % (c + 1)) + 0.15 for c in range(3)]  # AI answer starts right after the caller
+
 # ======================= scenes (local time lt, duration d) =======================
 HOOK = sticker_spr(["हाथ भरे हैं…", "फोन बज रहा है!"], 80, FB, NAVY, MUST, None, (56, 30), 40)
 
@@ -247,7 +256,7 @@ def sc_missed(lt, d):
         cv2.circle(img, P(x0 + 90, yy + 55), 30, RED, -1, cv2.LINE_AA)
         blit(img, text_spr("Missed call", FB, 36, RED), x0 + 250, yy + 55, 1, q)
     capf(img, ["कॉल छूटा…"], lt, 0.3, 250, 72)
-    capf(img, ["तो ऑर्डर भी छूटा?"], lt, 2.6, 1830, 64, hl={"ऑर्डर"}, rot=2, bg=MUST)
+    capf(img, ["तो ऑर्डर भी छूटा?"], lt, 1.4, 1830, 64, hl={"ऑर्डर"}, rot=2, bg=MUST)
     return img
 
 PICK = 0.9
@@ -274,14 +283,13 @@ CALLS = [
 ]
 CALL_SPR = [(sticker_spr(q, 50, FB, INK, WHITE, None, (36, 22), 30), sticker_spr(a, 46, FB, WHITE, NAVY, None, (36, 22), 30),
              sticker_spr([lang], 46, FB, NAVY, MUST, None, (34, 14), 26, False)) for lang, q, a in CALLS]
-Q_T, A_T = 0.35, 1.8
 
 def sc_call(i):
     def f(lt, d):
         img = BG_LV.copy() if i != 1 else BG.copy()
         if i == 1:   # dim shop wall so bubbles read
             img = cv2.addWeighted(img, 0.55, np.full_like(img, LAV), 0.45, 0)
-        q_spr, a_spr, chip = CALL_SPR[i]
+        q_spr, a_spr, chip = CALL_SPR[i]; Q_T, A_T = QT[i], AT[i]
         pop(img, chip, W / 2, 240, lt, 0.1, 0.3)
         blit(img, text_spr("कॉल " + "१२३"[i] + " · भाषा:", FB, 34, NAVY), W / 2, 160, 1, cl(lt * 4))
         # caller (top-left) speaks
@@ -309,7 +317,7 @@ def sc_langs(lt, d):
         x = W / 2 + 330 * math.cos(ang); y = 1060 + 330 * math.sin(ang) * 0.8
         blit(img, spr, x, y, 0.4 + 0.6 * back((lt - 0.2 - k * 0.2) / 0.3), cl((lt - 0.2 - k * 0.2) * 4))
     capf(img, ["ग्राहक जिस भाषा में बोले,"], lt, 0.2, 330, 62, hl={"भाषा"})
-    capf(img, ["AI उसी में जवाब दे"], lt, 1.0, 1640, 66, hl={"AI"}, rot=2, bg=MUST)
+    capf(img, ["AI उसी में जवाब दे"], lt, 1.9, 1640, 66, hl={"AI"}, rot=2, bg=MUST)
     return img
 
 ORDERS = [("Sharma ji", "चीनी 2 किलो · साबुन 1", 0), ("Kulkarni kaku", "तेल 1 लिटर · पोहे ½ किलो", 1), ("Rahul", "Bread 1 · Eggs 12", 2)]
@@ -357,8 +365,14 @@ def sc_end(lt, d):
     return img
 
 # ======================= timeline =======================
-TL = [(sc_hook, 4.0), (sc_missed, 3.6), (sc_ai, 3.4), (sc_call(0), 4.6), (sc_call(1), 4.6), (sc_call(2), 4.6),
-      (sc_langs, 3.4), (sc_orders, 5.0), (sc_end, 3.4)]
+VO_OFF = 0.2
+def fit(base, i): return max(base, VO_OFF + vo_len(i) + 0.3)
+TL = [(sc_hook, fit(3.6, "n1")), (sc_missed, fit(3.3, "n2")), (sc_ai, fit(3.2, "n3"))] + \
+     [(sc_call(c), max(4.2, AT[c] + vo_len("a%d" % (c + 1)) + 0.35)) for c in range(3)] + \
+     [(sc_langs, fit(3.2, "n4")), (sc_orders, fit(4.0, "n5")), (sc_end, fit(3.2, "n6"))]
+VO_PLAN = [("n1", 0, VO_OFF), ("n2", 1, VO_OFF), ("n3", 2, VO_OFF)] + \
+          sum([[("c%d" % (c + 1), 3 + c, QT[c]), ("a%d" % (c + 1), 3 + c, AT[c])] for c in range(3)], []) + \
+          [("n4", 6, VO_OFF), ("n5", 7, VO_OFF), ("n6", 8, VO_OFF)]
 KINDS = ["whip", "zoom", "whip", "whip", "whip", "zoom", "whip", "whip"]
 STARTS = [0.0]
 for _, d in TL: STARTS.append(STARTS[-1] + d)
@@ -455,7 +469,7 @@ def make_audio(path):
         t += B; beat += 1
     music *= np.clip((MAIN_END + 0.15 - tt) / 0.35, 0, 1)
     # phone rings in the hook and missed-call scene
-    for t0 in np.arange(0.0, 4.0, 1.2): ring(S[0] + t0, 0.7, 0.12)
+    for t0 in np.arange(0.0, 4.0, 1.2): ring(S[0] + t0, 0.7, 0.08)
     for t0 in CALL_T: ring(S[1] + t0, 0.7, 0.14); add(sfx, tone(330, 0.25, 0.002, 0.1, (1, .3)), S[1] + t0 + 0.78, 0.1)
     # pickup click + AI chime
     add(sfx, noise(0.03, 0.006), S[2] + PICK, 0.3)
@@ -464,9 +478,8 @@ def make_audio(path):
     for c in range(3):
         s0 = S[3 + c]
         ring(s0 + 0.0, 0.35, 0.07)
-        add(sfx, tone(700, 0.08, 0.001, 0.03, (1, .3)), s0 + Q_T, 0.1)
-        for i, fq in enumerate((988, 1319)): add(sfx, tone(fq, 0.4, 0.002, 0.15, (1, .2)), s0 + A_T + i * 0.08, 0.07)
-        for k in range(6): add(sfx, noise(0.02, 0.004), s0 + A_T + 0.5 + k * 0.09, 0.08)
+        add(sfx, tone(700, 0.08, 0.001, 0.03, (1, .3)), s0 + QT[c] - 0.1, 0.1)
+        for i, fq in enumerate((988, 1319)): add(sfx, tone(fq, 0.4, 0.002, 0.15, (1, .2)), s0 + AT[c] - 0.2 + i * 0.08, 0.05)
     # orders slide in, confirmations ding
     for i in range(3): add(sfx, whoosh(0.2), S[7] + 0.4 + i * 0.35, 0.06)
     for i, t0 in enumerate(CONF_T): add(sfx, tone(1046.5 * (1 + 0.25 * i), 0.5, 0.002, 0.2), S[7] + t0, 0.08)
@@ -475,7 +488,26 @@ def make_audio(path):
                          "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True).stdout
     la = np.frombuffer(la, np.float32).astype(np.float64)
     if len(la): la[:int(0.03 * SR)] *= np.linspace(0, 1, int(0.03 * SR)); add(sfx, la, MAIN_END, 0.45)
-    mix = np.tanh((np.tanh(music * 1.3) * 0.6 + sfx * 0.8) * 1.1); mix /= np.max(np.abs(mix)) / 0.89
+    # voice: callers through a phone-line band-pass, AI with a light sheen, narrator clean; music ducked under it
+    vo = np.zeros(Ln)
+    def load(i, filt):
+        f = os.path.join(VO_DIR, i + ".wav")
+        if not os.path.exists(f): return None
+        x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-af", filt, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
+                                         capture_output=True).stdout, np.float32).astype(np.float64)
+        return x / (np.max(np.abs(x)) + 1e-9) * 0.9
+    for i, sc_i, off in VO_PLAN:
+        filt = ("highpass=f=350,lowpass=f=3200,acompressor=threshold=0.2:ratio=4,volume=1.2" if i[0] == "c" else
+                "highpass=f=90,aecho=0.8:0.5:30:0.12,acompressor=threshold=0.3:ratio=3" if i[0] == "a" else
+                "highpass=f=80,acompressor=threshold=0.25:ratio=3,treble=g=2")
+        x = load(i, filt)
+        if x is not None: add(vo, x * (0.85 if i[0] == "c" else 1.0), S[sc_i] + off)
+    e = np.convolve(np.abs(vo), np.ones(int(0.02 * SR)) / int(0.02 * SR), "same")
+    if np.any(e > 1e-4): e = np.minimum(1, e / (np.percentile(e[e > 1e-4], 60) + 1e-9))
+    rel = int(0.25 * SR); k_ = np.exp(-np.arange(rel) / (0.08 * SR)); k_ /= k_.sum()
+    e = np.clip(np.convolve(e, k_, "full")[:Ln], 0, 1)
+    bed = np.tanh(music * 1.3 * (1 - 0.65 * e)) * 0.5 + sfx * (1 - 0.45 * e) * 0.7
+    mix = np.tanh((vo * 0.95 + bed) * 1.1); mix /= np.max(np.abs(mix)) / 0.89
     with wave.open(path, "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((np.stack([mix, mix], 1) * 32767).astype(np.int16).tobytes())
