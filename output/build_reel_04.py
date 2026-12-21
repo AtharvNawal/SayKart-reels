@@ -137,9 +137,20 @@ def tagf(img, txt, lt, t0, x=W / 2, y=250, bg=NAVY, col=WHITE, size=38, out_t=No
     pop(img, sticker_spr([txt], size, FB, col, bg, None, (30, 14), 26, False), x, y, lt, t0, 0.3, 0, out_t)
 def blinkf(t, seed=0): return ((t + seed) % 3.2) < 0.12
 
+_GLOW = {}
 def glow(img, x, y, r, col, a):
-    ov = img.copy(); cv2.circle(ov, P(x, y), int(r), col, -1, cv2.LINE_AA)
-    cv2.addWeighted(cv2.GaussianBlur(ov, (0, 0), r / 2.5), a, img, 1 - a, 0, img)
+    """soft additive-ish light blob; the blurred disc is cached and blended only inside its box"""
+    key = (int(r), col)
+    if key not in _GLOW:
+        R = int(r * 2); m = np.zeros((2 * R, 2 * R), np.float32); cv2.circle(m, (R, R), int(r), 1.0, -1, cv2.LINE_AA)
+        _GLOW[key] = cv2.GaussianBlur(m, (0, 0), r / 2.5)[..., None]
+    m = _GLOW[key]; R = m.shape[0] // 2
+    x0, y0 = int(x) - R, int(y) - R; x1, y1 = x0 + 2 * R, y0 + 2 * R
+    cx0, cy0, cx1, cy1 = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
+    if cx0 >= cx1 or cy0 >= cy1: return
+    mm = m[cy0 - y0:cy1 - y0, cx0 - x0:cx1 - x0] * a
+    roi = img[cy0:cy1, cx0:cx1].astype(np.float32)
+    img[cy0:cy1, cx0:cx1] = (roi * (1 - mm) + np.array(col, np.float32) * mm).astype(np.uint8)
 
 def diya(img, x, y, t, s=1.0):
     glow(img, x, y - 30 * s, 70 * s, (255, 200, 90), 0.35)
