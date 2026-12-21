@@ -1,7 +1,8 @@
-"""Reel 04 · "गल्ला जुळला का?" · Baba + son Amit, near Panchavati, Nashik · Din ka hisaab (closing) · Live
+"""Reel 04 · "Does the galla match?" (गल्ला जुळला का?) · Baba + son Amit, near Panchavati, Nashik · Din ka hisaab (closing) · Live
 
-Captions carry the story; music (santoor + bansuri over a soft tabla theka) + SFX, no voice. No rupee amounts anywhere:
-the closing is shown as a "बिलं" bar and a "गल्ला" bar that meet with a tick.
+English on-screen text; Hinglish voice-over (assets/vo/reel-04, from output/make_vo_reel_04.py) + music (santoor +
+bansuri over a soft tabla theka) + SFX, music ducked under the voice. No rupee amounts anywhere:
+the closing is shown as a "Bills" bar and a "Cash" bar that meet with a tick.
 Usage:
   python3 output/build_reel_04.py stills 1.2,5,9,13,19,24,30,33   -> output/stills_04.jpg
   python3 output/build_reel_04.py                                  -> output/reel-04-galla-julla-ka.mp4
@@ -57,8 +58,8 @@ def nashik_draw(d, S):
     # facade + signboard
     d.rectangle((0, 380 * S, W * S, 520 * S), fill=(236, 222, 196))
     d.rounded_rectangle((90 * S, 398 * S, (W - 90) * S, 506 * S), radius=18 * S, fill=NAVY)
-    d.text((W / 2 * S, 438 * S), "बाबांचं किराणा", font=font(FB, 50 * S), fill=MUST, anchor="mm")
-    d.text((W / 2 * S, 484 * S), "पंचवटी · नाशिक", font=font(FB, 28 * S), fill=WHITE, anchor="mm")
+    d.text((W / 2 * S, 438 * S), "Baba's Kirana", font=font(FB, 50 * S), fill=MUST, anchor="mm")
+    d.text((W / 2 * S, 484 * S), "Panchavati · Nashik", font=font(FB, 28 * S), fill=WHITE, anchor="mm")
     # warm interior
     d.rectangle((0, 520 * S, W * S, 1400 * S), fill=WARM)
     cols = [MUST, NAVY, RED, GREEN, (240, 120, 40), (130, 70, 140), (60, 160, 200), (250, 250, 240)]
@@ -101,8 +102,8 @@ def street_draw(d, S):
         for x in range(0 if (y // 90) % 2 else 60, W, 120):
             d.rectangle((x * S, y * S, (x + 110) * S, (y + 80) * S), outline=(190, 172, 146), width=3 * S)
     d.rounded_rectangle((90 * S, 670 * S, (W - 90) * S, 790 * S), radius=18 * S, fill=NAVY)
-    d.text((W / 2 * S, 714 * S), "बाबांचं किराणा", font=font(FB, 52 * S), fill=MUST, anchor="mm")
-    d.text((W / 2 * S, 762 * S), "पंचवटी · नाशिक", font=font(FB, 28 * S), fill=WHITE, anchor="mm")
+    d.text((W / 2 * S, 714 * S), "Baba's Kirana", font=font(FB, 52 * S), fill=MUST, anchor="mm")
+    d.text((W / 2 * S, 762 * S), "Panchavati · Nashik", font=font(FB, 28 * S), fill=WHITE, anchor="mm")
     d.rectangle((0, 1600 * S, W * S, H * S), fill=(70, 74, 84))
     d.rectangle((0, 1600 * S, W * S, 1630 * S), fill=(150, 146, 140))
 
@@ -294,7 +295,6 @@ def galla(img, cx, y, op, s=1.0):
     rr(img, cx - w / 2, fy, cx + w / 2, fy + 110 * s, 10 * s, WOOD_L)
     cv2.rectangle(img, P(cx - w / 2 + 14 * s, fy + 14 * s), P(cx + w / 2 - 14 * s, fy + 96 * s), WOOD_D, int(4 * s), cv2.LINE_AA)
     cv2.ellipse(img, P(cx, fy + 55 * s), (int(40 * s), int(14 * s)), 0, 0, 360, BRASS, -1, cv2.LINE_AA)
-    blit(img, text_spr("गल्ला", FB, int(26 * s), (250, 230, 190)), cx, fy + 26 * s if False else fy + 82 * s, 1, 0.0)
 
 PW, PH = 640, 1240
 def phone_frame(img, cx, cy, sc=1.0, rot=0.0):
@@ -329,13 +329,13 @@ def paste_rec(img, x0, y0, x1, y1, lt, sc):
     roi = img[y0:y1, x0:x1]; roi[mask > 0] = f2[oy:oy + sh, ox:ox + sw][mask > 0]
 
 # illustrative closing screen (used only when no --rec recording is given); no amounts anywhere
-ROWS = ["सकाळची बिलं", "दुपारची बिलं", "संध्याकाळची बिलं", "उधार जमा"]
+ROWS = ["Morning bills", "Afternoon bills", "Evening bills", "Udhaar received"]
 T_ROWS, T_CASH, T_TYPE, T_BTN, T_OK = 0.8, 3.4, 3.9, 5.3, 5.9
 def closing_ui(img, x0, y0, x1, y1, lt, sc):
     def T(txt, f, size, col): return text_spr(txt, f, max(10, int(size * sc)), col)
     rr(img, x0 + 22 * sc, y0 + 70 * sc, x1 - 22 * sc, y0 + 170 * sc, 26 * sc, NAVY)
     blit(img, T("Din ka hisaab", FB, 42, WHITE), (x0 + x1) / 2, y0 + 120 * sc)
-    blit(img, T("आजचा दिवस", FM, 30, (110, 110, 125)), (x0 + x1) / 2, y0 + 210 * sc)
+    blit(img, T("Today", FM, 30, (110, 110, 125)), (x0 + x1) / 2, y0 + 210 * sc)
     for i, r in enumerate(ROWS):
         q = (lt - T_ROWS - i * 0.3) / 0.3
         if q <= 0: continue
@@ -347,7 +347,7 @@ def closing_ui(img, x0, y0, x1, y1, lt, sc):
     cy_ = y0 + 730 * sc
     if lt > T_CASH:
         a = cl((lt - T_CASH) / 0.3)
-        s_ = T("गल्ल्यातली रोकड", FB, 32, NAVY); blit(img, s_, x0 + 40 * sc + s_.shape[1] / 2, cy_, 1, a)
+        s_ = T("Cash in the galla", FB, 32, NAVY); blit(img, s_, x0 + 40 * sc + s_.shape[1] / 2, cy_, 1, a)
         rr(img, x0 + 30 * sc, cy_ + 34 * sc, x1 - 30 * sc, cy_ + 124 * sc, 20 * sc, WHITE)
         cv2.rectangle(img, P(x0 + 30 * sc, cy_ + 118 * sc), P(x1 - 30 * sc, cy_ + 124 * sc), MUST, -1)
         nd = int(cl((lt - T_TYPE) / 1.0) * 5)
@@ -358,18 +358,18 @@ def closing_ui(img, x0, y0, x1, y1, lt, sc):
         if lt > T_CASH + 0.4:
             press = T_BTN - 0.08 < lt < T_BTN + 0.12
             rr(img, x0 + 40 * sc, by - 56 * sc + (6 if press else 0), x1 - 40 * sc, by + 56 * sc, 30 * sc, NAVY)
-            blit(img, T("हिशोब जुळवा", FB, 40, WHITE), (x0 + x1) / 2, by + (3 if press else 0))
+            blit(img, T("Match closing", FB, 40, WHITE), (x0 + x1) / 2, by + (3 if press else 0))
             if T_BTN - 0.6 < lt < T_BTN + 0.15:   # fingertip
                 q = eo((lt - T_BTN + 0.6) / 0.5)
                 cv2.circle(img, P((x0 + x1) / 2 + 70 * sc, by + 220 * sc - 200 * sc * q), int(44 * sc), SK, -1, cv2.LINE_AA)
     else:
         q = (lt - T_OK) / 0.35
         rr(img, x0 + 40 * sc, by - 60 * sc, x1 - 40 * sc, by + 60 * sc, 30 * sc, GREEN)
-        blit(img, T("हिशोब जुळला", FB, 42, WHITE), (x0 + x1) / 2 - 30 * sc, by, 0.6 + 0.4 * back(q), cl(q * 3))
+        blit(img, T("Closing matched", FB, 38, WHITE), (x0 + x1) / 2 - 30 * sc, by, 0.6 + 0.4 * back(q), cl(q * 3))
         tick(img, x1 - 100 * sc, by, 28 * sc, (lt - T_OK - 0.1) / 0.3)
 
 # ======================= scenes (local time lt, duration d) =======================
-HOOK = sticker_spr(["गल्ला जुळला का?"], 92, FB, NAVY, MUST, None, (56, 30), 40)
+HOOK = sticker_spr(["Does the galla", "match?"], 84, FB, NAVY, MUST, None, (56, 30), 40)
 G_OPEN = 0.45
 def sc_hook(lt, d):
     img = shop(lt)
@@ -379,9 +379,9 @@ def sc_hook(lt, d):
          rhand=(900, 1380), phone=lt < 1.2)
     counter(img)
     galla(img, 420, 1420, eo((lt - G_OPEN) / 0.3))
-    pop(img, HOOK, W / 2, 1720, lt, 0.2, 0.38, -3)
-    tagf(img, "NASHIK · पंचवटी", lt, 0.8, W / 2, 580, WHITE, NAVY, 34)
-    tagf(img, "बाबा", lt, 1.0, 150, 1240, NAVY, WHITE, 40)
+    pop(img, HOOK, W / 2, 1700, lt, 0.2, 0.38, -3)
+    tagf(img, "NASHIK · PANCHAVATI", lt, 0.8, W / 2, 580, WHITE, NAVY, 34)
+    tagf(img, "Baba", lt, 1.0, 150, 1240, NAVY, WHITE, 40)
     return img
 
 FLICKS = [0.9 + 0.55 * k for k in range(7)]
@@ -402,8 +402,8 @@ def sc_count(lt, d):
     for j in range(max(0, 6 - k)): note(img, 300, 1330 - j * 6, 0.9, (NOTE_G, NOTE_P)[j % 2], -8)
     for j in range(k): note(img, 540 + (j % 2) * 8, 1460 - j * 7, 0.9, (NOTE_G, NOTE_P)[j % 2], 6 - j * 2)
     if k and 0.25 <= ph < 1: note(img, rh[0], rh[1] - 20, 0.9, (NOTE_G, NOTE_P)[(k - 1) % 2], -40 * (1 - ph))
-    capf(img, ["रोज रात्री", "तोच हिशोब…"], lt, 0.3, 340, 66, hl={"तोच", "हिशोब…"})
-    tagf(img, "नोटा मोजा, वही बघा", lt, 2.0, W / 2, 1830, MUST, NAVY, 40)
+    capf(img, ["Every night,", "the same count…"], lt, 0.3, 340, 64, hl={"same", "count…"})
+    tagf(img, "Count notes, check the book", lt, 2.0, W / 2, 1830, MUST, NAVY, 40)
     return img
 
 QM = text_spr("?", FBI, 130, WHITE, 6, NAVY)
@@ -426,12 +426,12 @@ def sc_confused(lt, d):
         if lt > 0.7 + i * 0.15:
             blit(img, QM, x + 8 * math.sin(lt * 8 + i), y, 0.6 + 0.3 * back((lt - 0.7 - i * 0.15) / 0.3), 1, 12 * math.sin(lt * 5 + i))
     amit(img, 920, 1520, 0.5, lt, mouth="smile", look=-0.8, blink=blinkf(lt, 0.2))
-    capf(img, ["कुठे चुकलं?"], lt, 0.25, 250, 74)
-    capf(img, ["परत मोजा!"], lt, 1.6, 1790, 72, hl={"परत"}, rot=2, bg=MUST)
+    capf(img, ["Where did it go wrong?"], lt, 0.25, 250, 74)
+    capf(img, ["Count again!"], lt, 1.6, 1790, 72, hl={"again!"}, rot=2, bg=MUST)
     return img
 
 SLIDE_T, LEAN_T = 0.4, 1.9
-HE_BAGHA = sticker_spr(["\"बाबा, हे बघा.\""], 50, FB, NAVY, WHITE, None, (32, 18), 26)
+HE_BAGHA = sticker_spr(["\"Baba, look at this.\""], 50, FB, NAVY, WHITE, None, (32, 18), 26)
 def sc_phone(lt, d):
     img = shop(lt)
     lean = eo((lt - LEAN_T) / 0.5)
@@ -451,7 +451,7 @@ def sc_phone(lt, d):
     for i in range(4): rr(img, x0 + 12, y0 + 80 + i * 44, x1 - 12, y0 + 114 + i * 44, 8, WHITE)
     if q < 1: cv2.circle(img, P(px + 120, 1640), 36, SK, -1, cv2.LINE_AA)
     pop(img, HE_BAGHA, 800, 760, lt, 0.4, 0.3, 3, out_t=2.3)
-    capf(img, ["दिवसभराची सगळी बिलं,", "एका जागी"], lt, 2.2, 330, 62, hl={"एका", "जागी"})
+    capf(img, ["All of today's bills,", "in one place"], lt, 2.2, 330, 62, hl={"one", "place"})
     return img
 
 B_RISE, C_RISE, MEET = (1.2, 3.0), (3.9, 5.9), 5.95
@@ -472,24 +472,24 @@ def sc_app(lt, d):
     else: closing_ui(img, x0, y0, x1, y1, lt, sc)
     base, hmax = 1560, 640
     pb = cl((lt - B_RISE[0]) / (B_RISE[1] - B_RISE[0])); pc = cl((lt - C_RISE[0]) / (C_RISE[1] - C_RISE[0]))
-    bar(img, 820, base, hmax, pb, MUST, "बिलं", lt, B_RISE[0] - 0.2)
-    bar(img, 980, base, hmax, pc, (60, 170, 200), "गल्ला", lt, C_RISE[0] - 0.4)
+    bar(img, 820, base, hmax, pb, MUST, "Bills", lt, B_RISE[0] - 0.2)
+    bar(img, 980, base, hmax, pc, (60, 170, 200), "Cash", lt, C_RISE[0] - 0.4)
     if lt > B_RISE[1]: tick(img, 820, base - hmax - 60, 34, (lt - B_RISE[1]) / 0.25)
     if lt > C_RISE[1]: tick(img, 980, base - hmax - 60, 34, (lt - C_RISE[1]) / 0.25)
     if lt > MEET:
         a = cl((lt - MEET) / 0.2)
         cv2.line(img, P(800, base - hmax), P(800 + 200 * a, base - hmax), WHITE, 8, cv2.LINE_AA)
         particles_conf(img, lt, MEET + 0.1, 50, 11)
-    capf(img, ["बिलं"], lt, B_RISE[1], 250, 60, x=300, rot=-3)
+    capf(img, ["Bills"], lt, B_RISE[1], 250, 60, x=300, rot=-3)
     if lt > B_RISE[1] + 0.2: tick(img, 420, 250, 34, (lt - B_RISE[1] - 0.2) / 0.25)
-    capf(img, ["गल्ला"], lt, C_RISE[1] - 0.1, 250, 60, x=700, rot=3)
+    capf(img, ["Cash"], lt, C_RISE[1] - 0.1, 250, 60, x=700, rot=3)
     if lt > C_RISE[1] + 0.1: tick(img, 840, 250, 34, (lt - C_RISE[1] - 0.1) / 0.25)
-    capf(img, ["हिशोब जुळला!"], lt, MEET + 0.1, 400, 84, hl={"जुळला!"}, bg=MUST, rot=-2)
-    if lt < B_RISE[0]: capf(img, ["दिवसाचा हिशोब"], lt, 0.4, 300, 66, out_t=B_RISE[1] - 0.05)
+    capf(img, ["It matches!"], lt, MEET + 0.1, 400, 84, hl={"matches!"}, bg=MUST, rot=-2)
+    if lt < B_RISE[0]: capf(img, ["Day's closing"], lt, 0.4, 300, 66, out_t=B_RISE[1] - 0.05)
     return img
 
 CLOSE_T, PAT_T = 0.3, 1.1
-LAVKAR = sticker_spr(["\"आज लवकर घरी!\""], 64, FB, NAVY, WHITE, {"लवकर", "घरी!\""}, (40, 22), 30)
+LAVKAR = sticker_spr(["\"Home early today!\""], 64, FB, NAVY, WHITE, {"early", "today!\""}, (40, 22), 30)
 def sc_happy(lt, d):
     img = shop(lt)
     pat = lt > PAT_T
@@ -533,11 +533,14 @@ def sc_shutter(lt, d):
          rhand=(500, min(hand_y, 1300)) if pull else None, glasses_off=False)
     amit(img, 700, 1030, 0.6, lt, legs=True, mouth="big", look=-0.3, blink=blinkf(lt, 0.4),
          lhand=(600, min(hand_y, 1300)) if pull else None)
-    capf(img, ["रोजचा हिशोब,", "आता सोपा"], lt, 1.6, 330, 72, hl={"आता", "सोपा"})
+    capf(img, ["Daily closing,", "now easy"], lt, 1.6, 330, 72, hl={"now", "easy"})
     return img
 
 # ======================= timeline =======================
-TL = [(sc_hook, 2.8), (sc_count, 5.0), (sc_confused, 3.6), (sc_phone, 4.6), (sc_app, 10.0), (sc_happy, 4.4), (sc_shutter, 3.3)]
+TL = [(sc_hook, 4.3), (sc_count, 5.0), (sc_confused, 3.6), (sc_phone, 4.7), (sc_app, 10.0), (sc_happy, 4.0), (sc_shutter, 4.4)]
+# Hinglish voice-over (Kokoro TTS, output/make_vo_reel_04.py): (scene index, local start, file id)
+VO_DIR = os.path.join(HERE, "..", "assets", "vo", "reel-04")
+VO = [(0, 0.35, "s1"), (1, 0.3, "s2"), (2, 0.2, "s3"), (3, 0.35, "s4"), (4, 0.35, "s5a"), (4, 3.7, "s5b"), (5, 1.3, "s6"), (6, 1.4, "s7")]
 KINDS = ["whip", "zoom", "whip", "zoom", "whip", "zoom"]
 STARTS = [0.0]
 for _, d in TL: STARTS.append(STARTS[-1] + d)
@@ -676,8 +679,21 @@ def make_audio(path):
                          "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True).stdout
     la = np.frombuffer(la, np.float32).astype(np.float64)
     if len(la): la[:int(0.03 * SR)] *= np.linspace(0, 1, int(0.03 * SR)); add(sfx, la, MAIN_END, 0.45)
-    mix = np.tanh(music * 1.4) * 0.6 + sfx * 0.8
-    mix = np.tanh(mix * 1.1); mix /= np.max(np.abs(mix)) / 0.89
+    vo = np.zeros(Ln)
+    for si, t0, vid in VO:
+        fp = os.path.join(VO_DIR, vid + ".wav")
+        if not os.path.exists(fp): continue
+        raw = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", fp, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
+                                           capture_output=True).stdout, np.float32).astype(np.float64)
+        raw /= np.max(np.abs(raw)) / 0.95; fd = int(0.015 * SR)
+        raw[:fd] *= np.linspace(0, 1, fd); raw[-fd:] *= np.linspace(1, 0, fd)
+        add(vo, raw, S[si] + t0)
+    e = np.convolve(np.abs(vo), np.ones(int(0.02 * SR)) / int(0.02 * SR), "same")
+    if np.any(e > 1e-4): e = np.minimum(1, e / (np.percentile(e[e > 1e-4], 60) + 1e-9))
+    rel = int(0.25 * SR); k_ = np.exp(-np.arange(rel) / (0.08 * SR)); k_ /= k_.sum()
+    e = np.clip(np.convolve(e, k_, "full")[:Ln], 0, 1)
+    bed = np.tanh(music * 1.4 * (1 - 0.62 * e)) * 0.55 + sfx * (1 - 0.4 * e) * 0.75
+    mix = np.tanh((vo * 0.92 + bed) * 1.1); mix /= np.max(np.abs(mix)) / 0.89
     with wave.open(path, "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((np.stack([mix, mix], 1) * 32767).astype(np.int16).tobytes())
