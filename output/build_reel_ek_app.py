@@ -28,9 +28,10 @@ def vo_len(i):
 # beat: (id, clock label, sun position 0 dawn .. 1 dusk, >1 night)
 BEATS = [("h", "7 AM", 0.02), ("b1", "8 AM", 0.12), ("b2", "11 AM", 0.38), ("b3", "2 PM", 0.6), ("b4", "6 PM", 0.92),
          ("b5", "8 PM", 1.25), ("b6", "9 PM", 1.45), ("b7", "10 PM", 1.7)]
-VO_AT = 0.35
-DURS = [max(3.0 if i == 0 else 4.0, vo_len(b[0]) + VO_AT + 0.45) for i, b in enumerate(BEATS)]
-END_D = max(3.0, vo_len("e") + 0.7)
+VO_AT = 0.1
+MIN_D = [2.4, 2.6, 2.9, 2.8, 2.5, 2.5, 2.1, 2.3]   # shortest each beat can be and still finish its phone animation
+DURS = [max(MIN_D[i], vo_len(b[0]) + VO_AT + 0.12) for i, b in enumerate(BEATS)]   # lines run back to back, no dead air
+END_D = max(2.4, vo_len("e") + 0.5)
 STARTS = [0.0]
 for d in DURS: STARTS.append(STARTS[-1] + d)
 END_T0 = STARTS[-1]
@@ -38,7 +39,7 @@ MAIN_END = END_T0 + END_D
 LOGO_IN = 1.0
 LOGO_FR = L.LOGO[int(LOGO_IN * 30):]
 LOGO_DUR = len(LOGO_FR) / 30
-DUR = MAIN_END + LOGO_DUR + 0.9
+DUR = MAIN_END + LOGO_DUR + 0.5
 
 def sunpos(T):
     """continuous time-of-day value interpolated between beats"""
@@ -507,13 +508,13 @@ def make_audio(path):
                                            capture_output=True).stdout, np.float32).astype(np.float64)
         raw /= np.max(np.abs(raw)) / 0.95; fd = int(0.015 * SR)
         raw[:fd] *= np.linspace(0, 1, fd); raw[-fd:] *= np.linspace(1, 0, fd)
-        add(vo, raw, (S[k] if k < len(BEATS) else END_T0) + (VO_AT if k < len(BEATS) else 0.3))
+        add(vo, raw, (S[k] if k < len(BEATS) else END_T0) + (VO_AT if k < len(BEATS) else 0.15))
     e = np.convolve(np.abs(vo), np.ones(int(0.02 * SR)) / int(0.02 * SR), "same")
     if np.any(e > 1e-4): e = np.minimum(1, e / (np.percentile(e[e > 1e-4], 60) + 1e-9))
     rel = int(0.25 * SR); k_ = np.exp(-np.arange(rel) / (0.08 * SR)); k_ /= k_.sum()
     e = np.clip(np.convolve(e, k_, "full")[:Ln], 0, 1)
     bed = np.tanh(music * 1.3 * (1 - 0.62 * e)) * 0.55 + sfx * (1 - 0.4 * e) * 0.75
-    mix = np.tanh((vo * 0.92 + bed) * 1.1); mix /= np.max(np.abs(mix)) / 0.89
+    mix = np.tanh((vo * 1.05 + bed * 0.85) * 1.1); mix /= np.max(np.abs(mix)) / 0.89
     with wave.open(path, "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((np.stack([mix, mix], 1) * 32767).astype(np.int16).tobytes())
